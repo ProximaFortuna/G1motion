@@ -150,9 +150,9 @@ function controller(title, targets, both){
 function build(){
   const names = snap.robots.map(r=>r.name);
   $('estops').innerHTML =
-    `<button class="all" data-cmd="estop" data-targets="${esc(names.join(','))}">E-STOP BOTH</button>` +
+    `<button class="all" data-cmd="estop" data-targets="${esc(names.join(','))}">E-STOP ALL</button>` +
     names.map(n=>`<button data-cmd="estop" data-targets="${esc(n)}">E-STOP ${esc(n)}</button>`).join('');
-  $('ctls').innerHTML = controller('Both', names, true) + names.map(n=>controller(n,[n],false)).join('');
+  $('ctls').innerHTML = controller('All', names, true) + names.map(n=>controller(n,[n],false)).join('');
   $('consoles').innerHTML = names.map(n=>`<section class="console" data-robot="${esc(n)}" aria-label="${esc(n)} console">
       <div class="bar"><b>${esc(n)}</b><span>tmux · ${esc(snap.control.session)}</span><span class="info"></span><span class="tag live" style="margin-left:auto"></span></div>
       <pre></pre></section>`).join('');
@@ -190,7 +190,7 @@ function update(){
     else { pre.textContent = p ? `No console: ${p.error}` : (r.ssh_ok ? 'Waiting for first capture…' : 'Robot offline.'); live.textContent='no session'; live.className='tag live'; }
     if(atBottom) pre.scrollTop = pre.scrollHeight;
   }
-  $('log').innerHTML = (snap.control.log||[]).map(e=>`<tr><td>${clock(e.time)}</td><td>${esc(e.robot)}${e.group?' <span class="tag">both</span>':''}</td>
+  $('log').innerHTML = (snap.control.log||[]).map(e=>`<tr><td>${clock(e.time)}</td><td>${esc(e.robot)}${e.group?' <span class="tag">all</span>':''}</td>
     <td>${esc(e.command)}</td><td><code>${esc(e.would||'–')}</code></td><td class="${esc(e.kind)}">${esc(e.result)}</td></tr>`).join('')
     || '<tr><td colspan="5" class="muted">No commands yet.</td></tr>';
 }
