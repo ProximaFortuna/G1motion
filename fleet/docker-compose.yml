@@ -1,6 +1,8 @@
 services:
   fleet:
     build: .
+    environment:
+      ROBOTS_CONFIG: /config/robots.local.yaml
     container_name: robot-fleet
     ports:
       - "8080:8080"

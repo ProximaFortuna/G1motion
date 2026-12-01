@@ -1,0 +1,39 @@
+# Python environments
+.venv/
+venv/
+
+# Python generated files
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Runtime artifacts
+logs/
+*.log
+*.pid
+mono_crash.*
+
+# Editor and OS artifacts
+.vscode/
+.idea/
+.DS_Store
+
+# External vendor installations
+MOXI_IMU_SUIT/
+third_party/
+
+# Machine-specific fleet configuration
+fleet/robots.local.yaml
+
+# Operator-supplied reference libraries
+/reference/
+/dataset/

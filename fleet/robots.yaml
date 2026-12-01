@@ -1,0 +1,44 @@
+# Copy to robots.local.yaml and substitute your fleet addresses, DDS interface,
+# operator SSH key path and installed SONIC controller paths.
+robots:
+  - name: Zhao
+    host: 192.0.2.11
+    user: unitree
+    key: /keys/id_rsa
+    role: Unitree G1
+    launch: &gallery >-
+      ./target/release/g1_deploy_onnx_ref enP8p1s0 policy/release/model_decoder.onnx
+      reference/sync_gallery90 --obs-config policy/release/observation_config.yaml
+      --encoder-file policy/release/model_encoder.onnx
+      --planner-file planner/target_vel/V2/planner_sonic.onnx
+      --input-type keyboard --output-type all
+  - name: Lugan
+    host: 192.0.2.12
+    user: unitree
+    key: /keys/id_rsa
+    role: Unitree G1
+    launch: *gallery
+  - name: Zhang
+    host: 192.0.2.13
+    user: unitree
+    key: /keys/id_rsa
+    role: Unitree G1
+    launch: *gallery
+control:
+  dry_run: true
+  hold_to_move: true
+  hold_hz: 10
+  pane_interval_s: 1
+  process: g1_deploy_onnx_ref
+  session: sonic_demo
+  sonic_dir: ~/sonic-residual-c374bae/gear_sonic_deploy
+  capture_panes: true
+  motions: []
+discovery:
+  subnet: 192.0.2.0/24
+  scan_user: unitree
+  scan_key: /keys/id_rsa
+poll_interval_s: 5
+timesync:
+  pc_ip: 192.0.2.10
+  ntp_host: chrony

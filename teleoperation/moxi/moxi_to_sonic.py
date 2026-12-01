@@ -1,19 +1,7 @@
 #!/usr/bin/env python3
-"""Stage 7 realtime correction: MOXI -> onboard SONIC, Protocol V1.
+"""Publish calibrated MOXI G1 references to SONIC over ZeroMQ Protocol V1.
 
-Compatible with the hardware-tested Stage 6A ZMQ publisher and the onboard
-SONIC `--input-type zmq` listener. This is NOT a new controller or gait policy.
-
-Improvements:
-- direct measured-pose forwarding (no artificial first-frame rate/acceleration lag)
-- short, bounded future lookahead without pretending to predict gait
-- source age watchdog
-- timestamp/sequence diagnostics, horizon disagreement statistics
-- per-subscriber PUB socket for multiple G1s on the same LAN
-- root yaw, but NO invented X/Y root command: Protocol V1 lacks one
-
-Motion coverage is policy-dependent: do not assume SONIC can walk simply from
-these references. A clear fall zone, spotter, and verified stop remain essential.
+Use a clear fall zone, a spotter and a verified physical stop.
 """
 import argparse
 from collections import deque
@@ -66,7 +54,7 @@ RIGHT_SLOTS = np.array([i for i, n in enumerate(NAMES)
                              token in n for token in ('shoulder', 'elbow', 'wrist'))], dtype=int)
 LEFT_ELBOW = NAME_TO_SLOT['left_elbow_joint']
 RIGHT_ELBOW = NAME_TO_SLOT['right_elbow_joint']
-ELBOW_MIN, ELBOW_MAX = -1.0472, 2.0944  # known right elbow model limits from Stage 6A
+ELBOW_MIN, ELBOW_MAX = -1.0472, 2.0944  # right elbow model limits (radians)
 
 
 def wrap_pi(x):
@@ -94,7 +82,7 @@ def get_heading(data):
 
 
 def encode_packet(start_index, q_mj, dq_mj, heading, horizon):
-    """Exact Stage 6A Protocol V1 wire layout; matrices in MuJoCo joint order."""
+    """Serialize MuJoCo-order input matrices in SONIC wire order."""
     if q_mj.shape != (horizon, 29) or dq_mj.shape != (horizon, 29):
         raise ValueError('Bad trajectory dimensions')
     if not np.isfinite(q_mj).all() or not np.isfinite(dq_mj).all():
@@ -179,10 +167,8 @@ class MotionEstimator:
 class TrajectoryGenerator:
     """Direct-reference, short-lookahead ZMQ horizon.
 
-    No recursive acceleration/rate limiter sits between MOXI and SONIC.
-    Frame zero is the freshest measured target. Only *future* samples are
-    extrapolated with bounded velocity and a decay to stationary reference.
-    These bounds limit invented future motion, never measured target changes.
+    Frame zero uses the latest accepted pose. Future samples integrate a bounded
+    velocity that decays to zero over the specified lookahead.
     """
     def __init__(self, hz, horizon, max_rate=2.6, max_accel=12.,
                  prediction_ms=100., max_extrapolation=.20):
@@ -209,15 +195,13 @@ class TrajectoryGenerator:
             allowed[RIGHT_SLOTS] = True
 
         current = calibrated.copy()
-        current[allowed] = target[allowed]  # DIRECT, never slew-limit measurements
+        current[allowed] = target[allowed]
 
-        # Stage 6A compatibility: active measured joints command exact observed
-        # pose at the first reference frame. No pose lowpass, no rate limiting.
+        # Active joints start at their latest measured pose.
         t = np.arange(self.horizon, dtype=np.float64) / self.hz
         pos = np.broadcast_to(current, (self.horizon, 29)).copy()
         vel = np.zeros_like(pos)
         v = np.where(allowed, np.clip(velocity, -self.max_rate, self.max_rate), 0.)
-        # Confidence is intentionally NOT multiplied into the present pose.
         # Smooth C1 stop of forecast over T: v(t) = v0*(1-t/T)^2.
         T = self.prediction_seconds
         u = np.minimum(t / T, 1.)
@@ -284,8 +268,8 @@ def main():
     p.add_argument('--prediction-ms', type=float, default=100.)
     p.add_argument('--calibration-seconds', type=float, default=3.)
     p.add_argument('--max-age-ms', type=float, default=100.)
-    p.add_argument('--max-rate', type=float, default=2.6, help='forecast-only joint velocity bound (rad/s), NOT measured pose cap')
-    p.add_argument('--max-accel', type=float, default=12., help='legacy compatibility only; direct mode does not apply acceleration smoothing')
+    p.add_argument('--max-rate', type=float, default=2.6, help='forecast velocity bound (rad/s)')
+    p.add_argument('--max-accel', type=float, default=12., help='reserved for command-line compatibility')
     p.add_argument('--max-extrapolation', type=float, default=.20, help='max future displacement from present (rad)')
     p.add_argument('--self-test', action='store_true')
     p.add_argument('--dry-run', action='store_true')
@@ -356,7 +340,7 @@ def main():
         receiver.StartBackgroundUpdate()
         started = True
         threading.Thread(target=keyboard, daemon=True).start()
-        print('STAGE 7 REALTIME | mode=stand | stand slightly bent knees, right arm straight at side', flush=True)
+        print('MOXI-to-SONIC | mode=stand | stand slightly bent knees, right arm straight at side', flush=True)
         print(f'Hold calibration pose for {args.calibration_seconds:g} s. Commands: stand | right_arm | upper | full | status | quit', flush=True)
         snapshots, heads = [], []
         prev_seq = None
@@ -441,8 +425,6 @@ def main():
                 received_unique += 1
                 last_seq = seq
             target, trend_v, trend_a, confidence = estimator.estimate()
-            # Encoder modes in SONIC are separate from the Stage 7 keyboard
-            # modes; retain the known-working Stage 6A Protocol V1 G1 path.
             predicted, vel = generator.generate(target, trend_v, trend_a,
                                                  confidence, now, mode,
                                                  calibrated, index)
@@ -471,7 +453,7 @@ def main():
                       f'confidence={confidence:.2f}', flush=True)
                 last_log = now
     except KeyboardInterrupt:
-        print('\nStopping Stage 7', flush=True)
+        print('\nStopping MOXI publisher', flush=True)
     finally:
         stop.set()
         receiver.RemoveOnUpdateListener(callback)

@@ -1,6 +1,6 @@
 """Control tab backend.
 
-Two modes, chosen by `control.dry_run` in robots.yaml (default: true):
+The dashboard reads `control.dry_run` from the fleet configuration:
 
 * dry run: a command is turned into the shell line that WOULD run, logged, and
   the assumed robot state is updated. Nothing is sent.
@@ -82,7 +82,6 @@ class Control:
         self.conns: dict[tuple, asyncssh.SSHClientConnection] = {}
         self.locks: dict[tuple, asyncio.Lock] = {}
 
-    # ---------- config ----------
     @staticmethod
     def cfg(config: dict) -> dict:
         return config.get("control") or {}
@@ -111,7 +110,6 @@ class Control:
         return self.states.setdefault(
             name, {"state": "not running", "mode": "normal", "last": None, "init_at": 0.0})
 
-    # ---------- SSH ----------
     async def _run(self, robot: Any, key: str, cmd: str, timeout: float) -> asyncssh.SSHCompletedProcess:
         """Run one shell line on a robot over a kept-open SSH connection."""
         ck = (robot.host, robot.user, key)
@@ -144,7 +142,6 @@ class Control:
         except Exception:  # noqa: BLE001
             pass
 
-    # ---------- commands ----------
     def _plan(self, config: dict, name: str, cmd: str, arg: Any
               ) -> tuple[str, str | None, str | None, dict[str, Any]]:
         """Return (label, shell line, refusal, state changes to apply once it is done)."""
@@ -307,7 +304,6 @@ class Control:
                             "would": line, "result": result, "kind": kind})
         del self.log[LOG_MAX:]
 
-    # ---------- read-only view of the robot ----------
     async def _capture(self, config: dict, name: str, robot: Any, key: str) -> dict[str, Any]:
         p = self.process(config)
         pattern = shlex.quote(f"[{p[0]}]{p[1:]}")        # [g]1_deploy… so pgrep does not match itself

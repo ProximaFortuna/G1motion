@@ -49,7 +49,6 @@ def main():
         raise ValueError('Non-finite values')
     if np.any(np.linalg.norm(quat_xyzw, axis=1) < 1e-6):
         raise ValueError('Invalid root quaternion')
-    # Source samples occur at 0, 1/src_fps, ..., (N-1)/src_fps.
     duration = (n-1)/src_fps
     t_src = np.arange(n)/src_fps
     # Include only timestamps inside the source motion; never extrapolate.
@@ -59,7 +58,6 @@ def main():
     q_dst = np.column_stack([np.interp(t_dst, t_src, q[:,j]) for j in PERMUTATION])
     vel = np.gradient(q_dst, 1.0/args.fps, axis=0, edge_order=2)
     root_pos = np.column_stack([np.interp(t_dst, t_src, pos[:,j]) for j in range(3)])
-    # G1 Moves PKL quaternions are xyzw. SciPy Rotation takes xyzw.
     root_rot = Slerp(t_src, Rotation.from_quat(quat_xyzw))(t_dst).as_quat()
     # Convert from scipy xyzw to SONIC wxyz.
     root_wxyz = root_rot[:, [3,0,1,2]]
