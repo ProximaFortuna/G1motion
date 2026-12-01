@@ -6,7 +6,7 @@
 
 We built G1Motion to make it practical to collect demonstrations on physical humanoids. Egocentric video records how a person performs a task. A teleoperated robot also reveals how its joint limits, balance and onboard controller shape the movement it can execute. Our system translates wearable human input into motion references, distributes them to the fleet and keeps whole-body control on each robot.
 
-We used the MOXI suit for whole-body teleoperation of a physical Unitree G1 without a gantry. The wearer commanded the robot to walk and turn, and also teleoperated two G1 humanoids simultaneously. With one PICO headset and two handheld controllers, we teleoperated Zhao, Lugan and Zhang simultaneously. We also scheduled prerecorded motions across all three G1s and demonstrated sustained visible synchronization during dance sequences.
+With a single MOXI suit, we teleoperated a physical Unitree G1 without a gantry, commanded it to walk and turn, and extended whole-body teleoperation to two G1s at once. The MOXI bridge can serve all three robots. For the three-robot demonstration, we chose PICO as a second operator interface and used one headset and two handheld controllers to teleoperate Zhao, Lugan and Zhang. We also scheduled prerecorded motions across all three G1s and demonstrated sustained visible synchronization during dance sequences.
 
 ![Three Unitree G1 humanoids turning on one supporting foot](docs/figures/dance-on-hardware.jpg)
 
@@ -20,7 +20,7 @@ The MOXI SDK supplies a robot-model pose, joint velocities and base orientation.
 
 ## Multi-humanoid teleoperation
 
-We integrated the existing PICO interface with fleet discovery, controller deployment and monitoring. One operator supplies the live reference to three robots. Each Jetson Orin NX combines that reference with its own robot state and runs NVIDIA SONIC locally. This keeps policy inference and command generation onboard as the number of recipients grows. [Fleet dashboard and controller management](fleet/app/)
+The MOXI bridge publishes a shared whole-body reference over ZeroMQ. Each participating G1 subscribes to that stream. For PICO, we integrated the existing headset interface with our fleet deployment and monitoring tools. With either input, each robot runs SONIC on its own Jetson Orin NX and computes motor commands from the operator reference and its local state. [Fleet dashboard and controller management](fleet/app/)
 
 ## Distributed motion synchronization
 
