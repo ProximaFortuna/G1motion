@@ -6,7 +6,7 @@
 
 We built G1Motion to make it practical to collect demonstrations on physical humanoids. Egocentric video records how a person performs a task. A teleoperated robot also reveals how its joint limits, balance and onboard controller shape the movement it can execute. Our system translates wearable human input into motion references, distributes them to the fleet and keeps whole-body control on each robot.
 
-We used a MOXI suit to teleoperate one or two Unitree G1 humanoids. In the locomotion trial, the operator walked along the aisle while a supported G1 took alternating steps and turned. In a separate trial, two G1s reproduced the wearer’s arm movements simultaneously. With one PICO headset and two handheld controllers, we teleoperated Zhao, Lugan and Zhang simultaneously. We also scheduled prerecorded motions across all three G1s and demonstrated sustained visible synchronization during dance sequences.
+We used the MOXI suit for whole-body teleoperation of a physical Unitree G1 without a gantry. The wearer commanded the robot to walk and turn, and also teleoperated two G1 humanoids simultaneously. With one PICO headset and two handheld controllers, we teleoperated Zhao, Lugan and Zhang simultaneously. We also scheduled prerecorded motions across all three G1s and demonstrated sustained visible synchronization during dance sequences.
 
 ![Three Unitree G1 humanoids turning on one supporting foot](docs/figures/dance-on-hardware.jpg)
 
