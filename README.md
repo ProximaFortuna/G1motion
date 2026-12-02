@@ -12,7 +12,7 @@ With a single MOXI suit, we teleoperated a physical Unitree G1 without a gantry,
 
 *Zhao, Lugan and Zhang execute a coordinated turn under independent onboard SONIC control.*
 
-[Project Website](https://proximafortuna.github.io/G1Motion-Publication/) · [Technical report (PDF)](https://proximafortuna.github.io/G1Motion-Publication/assets/documents/G1Motion_Technical_Report.pdf)
+[Project Website](https://proximafortuna.github.io/G1Motion-Portfolio/) · [Technical report (PDF)](https://proximafortuna.github.io/G1Motion-Portfolio/assets/documents/G1Motion_Technical_Report.pdf)
 
 ## Human motion retargeting
 
